@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "npm run build:wasm && next dev --turbopack",
+    "build": "npm run build:wasm && next build --turbopack",
+    "build:wasm": "wasm-pack build .. --target web --out-dir ./frontend/wasm --release --no-default-features",
     "start": "next start"
   },
   "dependencies": {

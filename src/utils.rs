@@ -1,5 +1,5 @@
 use crate::{LAYOUT_BLOCK_END, LAYOUT_BLOCK_START};
-use anyhow::Context;
+use anyhow::{Context, Result};
 
 pub fn escape_xml(input: &str) -> String {
     let mut escaped = String::new();
@@ -84,4 +84,33 @@ pub fn split_source_and_overrides(
     };
 
     Ok((definition, overrides))
+}
+
+pub fn merge_source_and_overrides(
+    definition: &str,
+    overrides: &crate::LayoutOverrides,
+) -> Result<String> {
+    let trimmed = definition.trim_end_matches('\n');
+    let mut output = trimmed.to_string();
+    output.push('\n');
+
+    if overrides.is_empty() {
+        return Ok(output);
+    }
+
+    output.push('\n');
+    output.push_str(LAYOUT_BLOCK_START);
+    output.push('\n');
+
+    let json = serde_json::to_string_pretty(overrides)?;
+    for line in json.lines() {
+        output.push_str("%% ");
+        output.push_str(line);
+        output.push('\n');
+    }
+
+    output.push_str(LAYOUT_BLOCK_END);
+    output.push('\n');
+
+    Ok(output)
 }

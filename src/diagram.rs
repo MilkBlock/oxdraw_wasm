@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fmt::Write;
+#[cfg(not(target_arch = "wasm32"))]
 use tiny_skia::{Pixmap, Transform};
 
 use crate::*;
@@ -425,6 +426,7 @@ impl Diagram {
         Ok(svg)
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn render_png(
         &self,
         background: &str,
@@ -478,6 +480,16 @@ impl Diagram {
             .map_err(|err| anyhow!("failed to encode PNG output: {err}"))?;
 
         Ok(png_data)
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn render_png(
+        &self,
+        _background: &str,
+        _overrides: Option<&LayoutOverrides>,
+        _scale: f32,
+    ) -> Result<Vec<u8>> {
+        bail!("PNG rendering is not supported in wasm builds")
     }
 
     pub fn layout(&self, overrides: Option<&LayoutOverrides>) -> Result<LayoutComputation> {

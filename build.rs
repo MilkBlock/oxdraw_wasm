@@ -1,4 +1,6 @@
+#[cfg(feature = "server")]
 use std::env;
+#[cfg(feature = "server")]
 use std::path::Path;
 
 fn main() {

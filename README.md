@@ -32,6 +32,27 @@ oxdraw --input flow.mmd
 oxdraw --input flow.mmd --edit
 ```
 
+### Web (WASM) build
+
+oxdraw can run entirely in the browser with the layout engine compiled to WebAssembly.
+
+```bash
+cargo install wasm-pack
+cd frontend
+npm install
+npm run build
+```
+
+The static site is emitted to `frontend/out/` and can be deployed on any static host.
+
+#### What changed for pure WASM
+
+- Moved the layout engine into a wasm-bindgen bridge (`src/wasm.rs`) so parsing/layout/routing run in the browser.
+- Gated native-only PNG rendering and deps (resvg/tiny-skia) so wasm builds stay lean.
+- Reused shared override merge helpers in `src/utils.rs` so wasm and server keep the same source format.
+- Swapped the frontend data layer to call the wasm engine instead of HTTP APIs and persist state in `localStorage`.
+- Added a `wasm-pack` build step to emit `frontend/wasm` and keep the app deployable as static files.
+
 ## Features
 
 ### CLI Flags

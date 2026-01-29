@@ -648,43 +648,7 @@ fn internal_error(err: anyhow::Error) -> (StatusCode, String) {
     (StatusCode::INTERNAL_SERVER_ERROR, err.to_string())
 }
 
-fn merge_source_and_overrides(definition: &str, overrides: &LayoutOverrides) -> Result<String> {
-    let trimmed = definition.trim_end_matches('\n');
-    let mut output = trimmed.to_string();
-    output.push('\n');
-
-    if overrides.is_empty() {
-        return Ok(output);
-    }
-
-    output.push('\n');
-    output.push_str(LAYOUT_BLOCK_START);
-    output.push('\n');
-
-    let json = serde_json::to_string_pretty(overrides)?;
-    for line in json.lines() {
-        output.push_str("%% ");
-        output.push_str(line);
-        output.push('\n');
-    }
-
-    output.push_str(LAYOUT_BLOCK_END);
-    output.push('\n');
-
-    Ok(output)
-}
-
 #[derive(Debug, Serialize)]
 struct SourcePayload {
     source: String,
-}
-
-#[derive(Debug, Deserialize, Default)]
-struct EdgeStylePatch {
-    #[serde(default)]
-    line: Option<Option<EdgeKind>>,
-    #[serde(default)]
-    color: Option<Option<String>>,
-    #[serde(default)]
-    arrow: Option<Option<EdgeArrowDirection>>,
 }

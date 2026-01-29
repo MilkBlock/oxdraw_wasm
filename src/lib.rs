@@ -7,6 +7,8 @@ pub mod diagram;
 #[cfg(feature = "server")]
 pub mod serve;
 pub mod utils;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
 
 pub use diagram::*;
 #[cfg(feature = "server")]
@@ -178,6 +180,16 @@ pub struct NodeStylePatch {
     pub stroke: Option<Option<String>>,
     #[serde(default)]
     pub text: Option<Option<String>>,
+}
+
+#[derive(Debug, Deserialize, Default)]
+pub struct EdgeStylePatch {
+    #[serde(default)]
+    pub line: Option<Option<EdgeKind>>,
+    #[serde(default)]
+    pub color: Option<Option<String>>,
+    #[serde(default)]
+    pub arrow: Option<Option<EdgeArrowDirection>>,
 }
 
 impl NodeStyleOverride {
